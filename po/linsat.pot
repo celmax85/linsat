@@ -1,0 +1,124 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the linsat package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: linsat\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 21:31+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: linsat.c:272
+msgid "SHA-256 hashing"
+msgstr ""
+
+#: linsat.c:272 linsat.c:273
+msgid "MB/s"
+msgstr ""
+
+#: linsat.c:273
+msgid "LZ compression"
+msgstr ""
+
+#: linsat.c:274
+msgid "Floating point"
+msgstr ""
+
+#: linsat.c:274
+msgid "Miter/s"
+msgstr ""
+
+#: linsat.c:333
+msgid "CPU"
+msgstr ""
+
+#: linsat.c:341
+msgid "not enough memory"
+msgstr ""
+
+#: linsat.c:348
+#, c-format
+msgid "    1 thread: %.0f pts, %d threads: %.0f pts\n"
+msgstr ""
+
+#: linsat.c:420
+msgid "Memory"
+msgstr ""
+
+#: linsat.c:431
+msgid "not enough free memory"
+msgstr ""
+
+#: linsat.c:465
+#, c-format
+msgid "    Bandwidth: %.1f GB/s, latency: %.0f ns\n"
+msgstr ""
+
+#: linsat.c:472
+msgid "Disk"
+msgstr ""
+
+#: linsat.c:501
+msgid "not enough free space"
+msgstr ""
+
+#: linsat.c:554
+#, c-format
+msgid "    Read: %.0f MB/s, write: %.0f MB/s, random 16K read: %.1f MB/s\n"
+msgstr ""
+
+#: linsat.c:558
+msgid "no direct I/O here: approximate, the cache may inflate it"
+msgstr ""
+
+#: linsat.c:634
+msgid "Graphics"
+msgstr ""
+
+#: linsat.c:644
+msgid "no graphical session"
+msgstr ""
+
+#: linsat.c:651
+msgid "install glmark2 to run this test"
+msgstr ""
+
+#: linsat.c:710
+#, c-format
+msgid ""
+"linsat %s (scale %d) - %s\n"
+"\n"
+msgstr ""
+
+#: linsat.c:723
+#, c-format
+msgid ""
+"\n"
+"BASE SCORE %.1f  (lowest of %d tests out of 4)\n"
+msgstr ""
+
+#: linsat.c:732
+msgid "could not save the report"
+msgstr ""
+
+#: linsat.c:744
+msgid "no saved report, run linsat first"
+msgstr ""
+
+#: linsat.c:755
+msgid ""
+"Usage: linsat [cpu | mem | gpu | disk [DIR] | show]\n"
+"Rate this machine from 1.0 to 9.9. Without argument, run every test.\n"
+"  show   print the last full report\n"
+"  -h     help\n"
+"  -V     version\n"
+msgstr ""

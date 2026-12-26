@@ -1,0 +1,38 @@
+.TH LINSAT 1 "2026-12-26" "linsat 0.1.0" "User Commands"
+.SH NAME
+linsat \- rate a Linux machine from 1.0 to 9.9
+.SH SYNOPSIS
+.B linsat
+[\fBcpu\fR | \fBmem\fR | \fBgpu\fR | \fBdisk\fR [\fIDIR\fR] | \fBshow\fR]
+.SH DESCRIPTION
+Without argument, run the four tests one after the other, print a score for
+each and a base score, which is the lowest of them, and save the report.
+The disk scale is fitted to published WinSAT results; the others are specific
+to linsat and are not comparable with WinSAT.
+.TP
+.B cpu
+Hashing, compression and floating point, on one thread then on all.
+.TP
+.B mem
+Memory bandwidth and latency.
+.TP
+.B gpu
+Graphics, through
+.BR glmark2 (1)
+if it is installed.
+.TP
+\fBdisk\fR [\fIDIR\fR]
+Disk holding \fIDIR\fR (default: the home directory). Writes up to 1 GiB to a
+temporary file that disappears even if linsat is interrupted.
+.TP
+.B show
+Print the last full report.
+.TP
+.BR \-h ", " \-V
+Help, version.
+.SH FILES
+.I ~/.local/share/linsat/last.txt
+.SH EXIT STATUS
+0 on success, 1 if no score could be computed, 2 on bad usage.
+.SH AUTHOR
+Celmax, with Claude (Anthropic) as co-author.

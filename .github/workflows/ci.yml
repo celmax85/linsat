@@ -1,0 +1,17 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        cc: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y gettext cppcheck
+      - run: make check linsat CC=${{ matrix.cc }} CFLAGS="-O3 -Werror"
+      - run: cppcheck --error-exitcode=1 --enable=warning,portability linsat.c
+      - run: make install DESTDIR=/tmp/root CC=${{ matrix.cc }}
+      - run: ./linsat cpu && ./linsat mem && ./linsat disk
