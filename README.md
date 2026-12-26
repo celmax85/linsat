@@ -1,10 +1,29 @@
 # linsat
 
+[![CI](https://github.com/celmax85/linsat/actions/workflows/ci.yml/badge.svg)](https://github.com/celmax85/linsat/actions/workflows/ci.yml)
+
 Rates a Linux machine from 1.0 to 9.9, in the spirit of WinSAT.
 One C file, no required dependency beyond the C library.
 
+```
+CPU        7.9  ################
+    12th Gen Intel(R) Core(TM) i7-12700H
+Memory     8.4  #################
+    14.8 GiB usable
+Graphics   8.4  #################
+    NVIDIA GeForce RTX 3060 Laptop GPU/PCIe/SSE2: 1068 FPS in 4K
+Disk       8.2  ################
+    Micron_2450_MTFDKBA512TFK
+
+BASE SCORE 7.9  (lowest of 4 tests out of 4)
+```
+
+(shortened: the real report also prints every measure)
+
 ## Install
 
+    git clone https://github.com/celmax85/linsat.git
+    cd linsat
     make
     make check
     sudo make install
