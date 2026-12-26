@@ -6,6 +6,7 @@
 #define _FILE_OFFSET_BITS 64
 #include <errno.h>
 #include <fcntl.h>
+#include <glob.h>
 #include <libintl.h>
 #include <locale.h>
 #include <math.h>
@@ -17,12 +18,14 @@
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
+#include <sys/sysmacros.h>
+#include <sys/utsname.h>
 #include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
 #define VERSION "0.1.0"
-#define SCALE_VERSION 2 /* bump whenever a scale or a workload changes */
+#define SCALE_VERSION 3 /* bump whenever a scale or a workload changes */
 #define MIB ((size_t)1 << 20)
 
 #ifndef LOCALEDIR
@@ -55,9 +58,10 @@ static const struct pt S_RND[] = { { .3, 1 },	 { 1.75, 4.1 },	 { 115, 7.2 },
 				   { 398, 8.2 }, { 670, 8.45 },	 { 1001, 8.8 },
 				   { 1194, 9 },	 { 1680, 9.15 }, { 4000, 9.9 },
 				   { 0, 0 } };
-static const struct pt S_GPU[] = { { 50, 1 },	{ 300, 3 },    { 1000, 5 },
-				   { 3000, 7 }, { 8000, 8.5 }, { 20000, 9.9 },
-				   { 0, 0 } }; /* glmark2 */
+/* frames per second in 4K, geometric mean of the scenes */
+static const struct pt S_GPU[] = { { 4, 1 },	  { 20, 3 },	 { 60, 5 },
+				   { 200, 6.8 },  { 500, 7.7 },	 { 1000, 8.3 },
+				   { 2500, 9.1 }, { 8000, 9.9 }, { 0, 0 } };
 
 static double score(const struct pt *p, double v)
 {
@@ -136,6 +140,108 @@ static int ncpu(void)
 	long n = sysconf(_SC_NPROCESSORS_ONLN);
 
 	return n < 1 ? 1 : n > 1024 ? 1024 : (int)n;
+}
+
+/* ---- hardware names: models only, never serial numbers ---- */
+
+/* value of the first line starting with key; an empty key reads any line */
+static int read_value(const char *file, const char *key, char *buf, size_t n)
+{
+	char l[512], *v;
+	size_t len = strlen(key);
+	FILE *f = fopen(file, "r");
+
+	*buf = 0;
+	if (!f)
+		return 0;
+	while (!*buf && fgets(l, sizeof(l), f)) {
+		if (strncmp(l, key, len))
+			continue;
+		v = l + len;
+		v += strspn(v, " \t:=\"");
+		len = strlen(v);
+		while (len && strchr(" \t\r\n\"", v[len - 1]))
+			len--;
+		v[len] = 0;
+		snprintf(buf, n, "%s", v);
+		break;
+	}
+	fclose(f);
+	return *buf != 0;
+}
+
+static void cpu_name(char *buf, size_t n)
+{
+	/* x86 and some ARM, MIPS, Raspberry Pi, RISC-V */
+	static const char *const KEYS[] = { "model name", "cpu model",
+					    "Model\t", "uarch" };
+	struct utsname u;
+	size_t i;
+
+	for (i = 0; i < sizeof(KEYS) / sizeof(*KEYS); i++)
+		if (read_value("/proc/cpuinfo", KEYS[i], buf, n))
+			return;
+	snprintf(buf, n, "%s", uname(&u) ? "?" : u.machine);
+}
+
+/* btrfs reports a virtual device: find the real one in the mount table */
+static dev_t mount_dev(const char *dir)
+{
+	char l[4096], at[1024], src[1024], real[4096], *sep;
+	size_t len, best = 0;
+	struct stat st;
+	dev_t dev = 0;
+	FILE *f;
+
+	if (!realpath(dir, real))
+		return 0;
+	f = fopen("/proc/self/mountinfo", "r");
+	if (!f)
+		return 0;
+	while (fgets(l, sizeof(l), f)) {
+		sep = strstr(l, " - ");
+		if (!sep || sscanf(l, "%*s %*s %*s %*s %1023s", at) != 1 ||
+		    sscanf(sep, " - %*s %1023s", src) != 1)
+			continue;
+		len = strlen(at);
+		if (len < best || strncmp(real, at, len) ||
+		    (len > 1 && real[len] && real[len] != '/'))
+			continue;
+		best = len;
+		dev = !stat(src, &st) && S_ISBLK(st.st_mode) ? st.st_rdev : 0;
+	}
+	fclose(f);
+	return dev;
+}
+
+static int disk_name(dev_t dev, char *buf, size_t n)
+{
+	/* whole disk, partition, then the same for memory cards */
+	static const char *const FILES[] = { "device/model", "../device/model",
+					     "device/name", "../device/name" };
+	char dir[512], path[600];
+	size_t i;
+	int depth, found;
+	glob_t g;
+
+	snprintf(dir, sizeof(dir), "/sys/dev/block/%u:%u", major(dev),
+		 minor(dev));
+	/* encryption, LVM and RAID: follow the first underlying device */
+	for (depth = 0; depth < 5; depth++) {
+		for (i = 0; i < sizeof(FILES) / sizeof(*FILES); i++) {
+			snprintf(path, sizeof(path), "%s/%s", dir, FILES[i]);
+			if (read_value(path, "", buf, n))
+				return 1;
+		}
+		snprintf(path, sizeof(path), "%s/slaves/*", dir);
+		found = !glob(path, 0, NULL, &g);
+		if (found)
+			snprintf(dir, sizeof(dir), "%s", g.gl_pathv[0]);
+		globfree(&g);
+		if (!found)
+			break;
+	}
+	return 0;
 }
 
 /* ---- CPU: hashing, compression, floating point ---- */
@@ -332,6 +438,7 @@ static double test_cpu(void)
 {
 	const char *name = _("CPU");
 	double one[NK], all[NK], p1 = 0, pn = 0, s;
+	char model[256];
 	int i, n = ncpu();
 
 	for (i = 0; i < NK; i++) {
@@ -345,6 +452,8 @@ static double test_cpu(void)
 	p1 = 1000 * exp(p1);
 	pn = 1000 * exp(pn);
 	s = result(name, score(S_CPU, pn));
+	cpu_name(model, sizeof(model));
+	out("    %s\n", model);
 	out(_("    1 thread: %.0f pts, %d threads: %.0f pts\n"), p1, n, pn);
 	for (i = 0; i < NK; i++)
 		out("    %s: %.0f / %.0f %s\n", _(KERNELS[i].name), one[i],
@@ -462,6 +571,9 @@ static double test_mem(void)
 	__asm__ volatile("" : : "r"(k));
 	free(m);
 	s = result(name, score(S_MEM, best));
+	out(_("    %.1f GiB usable\n"), (double)sysconf(_SC_PHYS_PAGES) *
+						sysconf(_SC_PAGESIZE) /
+						(1 << 30));
 	out(_("    Bandwidth: %.1f GB/s, latency: %.0f ns\n"), best, ns);
 	return s;
 }
@@ -472,7 +584,9 @@ static double test_disk(const char *dir)
 	const char *name = _("Disk");
 	char path[4096], *b;
 	void *m = NULL;
+	char model[256];
 	struct statvfs v;
+	struct stat st;
 	const size_t B = 4 * MIB;
 	off_t size, len = 0, o;
 	double t0, t, w, r = 0, rr, s;
@@ -491,7 +605,7 @@ static double test_disk(const char *dir)
 	if (fd < 0)
 		return skip(name, strerror(errno));
 	unlink(path);
-	if (fstatvfs(fd, &v))
+	if (fstatvfs(fd, &v) || fstat(fd, &st))
 		goto fail;
 	size = (off_t)v.f_bavail * v.f_frsize / 4 / B * B;
 	if (size > (off_t)(1024 * MIB))
@@ -551,6 +665,9 @@ static double test_disk(const char *dir)
 	free(m);
 
 	s = result(name, (score(S_SEQ, r) + score(S_RND, rr)) / 2);
+	if (disk_name(major(st.st_dev) ? st.st_dev : mount_dev(dir), model,
+		      sizeof(model)))
+		out("    %s\n", model);
 	out(_("    Read: %.0f MB/s, write: %.0f MB/s, random 16K read: %.1f MB/s\n"),
 	    r, w, rr);
 	if (!direct)
@@ -565,9 +682,13 @@ fail:
 }
 
 /* ---- graphics: optional, through glmark2 ---- */
-static int glmark2(const char *bin, char *const env[], char *gpu, size_t gsz)
+#define SCENES 3
+
+/* returns frames per second, 0 on failure */
+static double glmark2(const char *bin, char *const env[], char *gpu, size_t gsz)
 {
-	int p[2], pts = 0, st;
+	int p[2], n = 0, st;
+	double fps = 0;
 	char l[512], *v;
 	pid_t pid;
 	FILE *f;
@@ -592,11 +713,11 @@ static int glmark2(const char *bin, char *const env[], char *gpu, size_t gsz)
 		for (; *env; env++)
 			putenv(*env);
 		alarm(60); /* survives exec: a stuck driver cannot hang us */
-		execlp(bin, bin, "--off-screen", "-s", "1920x1080", "-b",
-		       "build:duration=2", "-b", "texture:duration=2", "-b",
-		       "shading:shading=phong:duration=2", "-b",
-		       "bump:duration=2", "-b", "terrain:duration=2", "-b",
-		       "refract:duration=2", (char *)NULL);
+		execlp(bin, bin, "--off-screen", "-s", "3840x2160", "-b",
+		       "terrain:duration=3", "-b", "refract:duration=3", "-b",
+		       "effect2d:kernel=1,1,1,1,1;1,1,1,1,1;1,1,1,1,1;"
+		       "1,1,1,1,1;1,1,1,1,1;:duration=3",
+		       (char *)NULL);
 		_exit(127);
 	}
 	close(p[1]);
@@ -609,9 +730,11 @@ static int glmark2(const char *bin, char *const env[], char *gpu, size_t gsz)
 				v += 12;
 				snprintf(gpu, gsz, "%s", v + strspn(v, " "));
 			}
-			v = strstr(l, "glmark2 Score:");
-			if (v)
-				pts = atoi(v + 14);
+			v = strstr(l, " FPS: ");
+			if (v) {
+				fps += log(fmax(atoi(v + 6), 1)) / SCENES;
+				n++;
+			}
 		}
 		fclose(f);
 	} else {
@@ -619,7 +742,8 @@ static int glmark2(const char *bin, char *const env[], char *gpu, size_t gsz)
 	}
 	while (waitpid(pid, &st, 0) < 0 && errno == EINTR)
 		;
-	return pts;
+	/* a scene the card cannot draw counts as 1 frame per second */
+	return n ? exp(fps) : 0;
 }
 
 static double test_gpu(void)
@@ -637,18 +761,18 @@ static double test_gpu(void)
 	char *nv[] = { "__NV_PRIME_RENDER_OFFLOAD=1",
 		       "__GLX_VENDOR_LIBRARY_NAME=nvidia", NULL, NULL };
 	const char *w = getenv("WAYLAND_DISPLAY"), *x = getenv("DISPLAY");
-	int pts[2] = { 0, 0 }, i, k;
-	double s;
+	double fps[2] = { 0, 0 }, s;
+	int i, k;
 
 	if (!(w && *w) && !(x && *x))
 		return skip(name, _("no graphical session"));
 	for (i = w && *w ? 0 : 2; i < 4; i++) {
-		pts[0] = glmark2(BINS[i], none, gpu[0], sizeof(gpu[0]));
-		if (pts[0])
+		fps[0] = glmark2(BINS[i], none, gpu[0], sizeof(gpu[0]));
+		if (fps[0])
 			break;
 	}
 	if (i == 4)
-		return skip(name, _("install glmark2 to run this test"));
+		return skip(name, _("glmark2 is missing or failed"));
 	/* second GPU of a hybrid laptop */
 	if (!access("/proc/driver/nvidia/version", F_OK)) {
 		for (k = 0; k < 2; k++)
@@ -659,15 +783,15 @@ static double test_gpu(void)
 				nv[2] = egl;
 			}
 		if (!strstr(gpu[0], "NVIDIA"))
-			pts[1] = glmark2(BINS[i], nv, gpu[1], sizeof(gpu[1]));
+			fps[1] = glmark2(BINS[i], nv, gpu[1], sizeof(gpu[1]));
 	} else if (!access("/dev/dri/renderD129", F_OK)) {
-		pts[1] = glmark2(BINS[i], prime, gpu[1], sizeof(gpu[1]));
+		fps[1] = glmark2(BINS[i], prime, gpu[1], sizeof(gpu[1]));
 	}
 
-	s = result(name, score(S_GPU, pts[0] > pts[1] ? pts[0] : pts[1]));
+	s = result(name, score(S_GPU, fmax(fps[0], fps[1])));
 	for (k = 0; k < 2; k++)
-		if (pts[k] && (!k || strcmp(gpu[0], gpu[1])))
-			out("    %s: %d pts\n", gpu[k], pts[k]);
+		if (fps[k] && (!k || strcmp(gpu[0], gpu[1])))
+			out(_("    %s: %.0f FPS in 4K\n"), gpu[k], fps[k]);
 	return s;
 }
 
@@ -697,7 +821,8 @@ static int data_path(char *p, size_t n, int create)
 
 static int full_run(void)
 {
-	char path[4096], tmp[4200], date[32];
+	char path[4096], tmp[4200], date[32], os[256];
+	struct utsname u;
 	time_t t = time(NULL);
 	double s[4], base = 10;
 	int i, n = 0, saved = 0;
@@ -707,7 +832,12 @@ static int full_run(void)
 		report = fopen(tmp, "w");
 	}
 	strftime(date, sizeof(date), "%Y-%m-%d %H:%M", localtime(&t));
-	out(_("linsat %s (scale %d) - %s\n\n"), VERSION, SCALE_VERSION, date);
+	out(_("linsat %s (scale %d) - %s\n"), VERSION, SCALE_VERSION, date);
+	if (!read_value("/etc/os-release", "PRETTY_NAME", os, sizeof(os)))
+		snprintf(os, sizeof(os), "Linux");
+	if (!uname(&u))
+		out("%s, %s %s\n", os, u.release, u.machine);
+	out("\n");
 	/* one at a time: parallel tests would disturb each other */
 	s[0] = test_cpu();
 	s[1] = test_mem();

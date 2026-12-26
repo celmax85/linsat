@@ -28,6 +28,8 @@ int main(void)
 	const struct pt *all[] = { S_CPU, S_MEM, S_SEQ, S_RND, S_GPU }, *p;
 	uint8_t b[64] = { 'a', 'b', 'c', 0x80 };
 	uint32_t h[8];
+	struct stat st;
+	dev_t dev;
 	int i;
 
 	b[63] = 24;
@@ -47,6 +49,10 @@ int main(void)
 		assert(fabs(score(S_SEQ, SEQ[i].x) - SEQ[i].y) <= .1);
 	for (i = 0; i < (int)(sizeof(RND) / sizeof(*RND)); i++)
 		assert(fabs(score(S_RND, RND[i].x) - RND[i].y) <= .1);
+	/* the mount table must agree with stat on ordinary filesystems */
+	assert(!stat(".", &st));
+	dev = mount_dev(".");
+	assert(!major(st.st_dev) || !dev || dev == st.st_dev);
 	(void)full_run;
 	(void)show;
 	(void)usage;

@@ -21,6 +21,7 @@ On Alpine, also install `musl-libintl`.
     linsat show            # last full report
 
 The graphics test needs `glmark2`; without it, that test is skipped.
+The report names your hardware models, but contains no serial number.
 `make static` builds a single binary to copy to other distributions.
 
 ## Scale

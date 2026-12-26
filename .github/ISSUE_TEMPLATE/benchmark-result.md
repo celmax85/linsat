@@ -4,9 +4,7 @@ about: Share a result to help calibrate the scales
 title: "Result: "
 ---
 
-**Machine** (CPU, RAM, graphics card, disk model):
-
-**Distribution**:
+**Machine** (desktop or laptop, on battery or mains):
 
 **Output of `linsat`**:
 

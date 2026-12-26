@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: linsat\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 21:31+0100\n"
+"POT-Creation-Date: 2026-12-26 21:54+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,104 +17,112 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: linsat.c:272
+#: linsat.c:378
 msgid "SHA-256 hashing"
 msgstr ""
 
-#: linsat.c:272 linsat.c:273
+#: linsat.c:378 linsat.c:379
 msgid "MB/s"
 msgstr ""
 
-#: linsat.c:273
+#: linsat.c:379
 msgid "LZ compression"
 msgstr ""
 
-#: linsat.c:274
+#: linsat.c:380
 msgid "Floating point"
 msgstr ""
 
-#: linsat.c:274
+#: linsat.c:380
 msgid "Miter/s"
 msgstr ""
 
-#: linsat.c:333
+#: linsat.c:439
 msgid "CPU"
 msgstr ""
 
-#: linsat.c:341
+#: linsat.c:448
 msgid "not enough memory"
 msgstr ""
 
-#: linsat.c:348
+#: linsat.c:457
 #, c-format
 msgid "    1 thread: %.0f pts, %d threads: %.0f pts\n"
 msgstr ""
 
-#: linsat.c:420
+#: linsat.c:529
 msgid "Memory"
 msgstr ""
 
-#: linsat.c:431
+#: linsat.c:540
 msgid "not enough free memory"
 msgstr ""
 
-#: linsat.c:465
+#: linsat.c:574
+#, c-format
+msgid "    %.1f GiB usable\n"
+msgstr ""
+
+#: linsat.c:577
 #, c-format
 msgid "    Bandwidth: %.1f GB/s, latency: %.0f ns\n"
 msgstr ""
 
-#: linsat.c:472
+#: linsat.c:584
 msgid "Disk"
 msgstr ""
 
-#: linsat.c:501
+#: linsat.c:615
 msgid "not enough free space"
 msgstr ""
 
-#: linsat.c:554
+#: linsat.c:671
 #, c-format
 msgid "    Read: %.0f MB/s, write: %.0f MB/s, random 16K read: %.1f MB/s\n"
 msgstr ""
 
-#: linsat.c:558
+#: linsat.c:675
 msgid "no direct I/O here: approximate, the cache may inflate it"
 msgstr ""
 
-#: linsat.c:634
+#: linsat.c:758
 msgid "Graphics"
 msgstr ""
 
-#: linsat.c:644
+#: linsat.c:768
 msgid "no graphical session"
 msgstr ""
 
-#: linsat.c:651
-msgid "install glmark2 to run this test"
+#: linsat.c:775
+msgid "glmark2 is missing or failed"
 msgstr ""
 
-#: linsat.c:710
+#: linsat.c:794
 #, c-format
-msgid ""
-"linsat %s (scale %d) - %s\n"
-"\n"
+msgid "    %s: %.0f FPS in 4K\n"
 msgstr ""
 
-#: linsat.c:723
+#: linsat.c:835
+#, c-format
+msgid "linsat %s (scale %d) - %s\n"
+msgstr ""
+
+#: linsat.c:853
 #, c-format
 msgid ""
 "\n"
 "BASE SCORE %.1f  (lowest of %d tests out of 4)\n"
 msgstr ""
 
-#: linsat.c:732
+#: linsat.c:862
 msgid "could not save the report"
 msgstr ""
 
-#: linsat.c:744
+#: linsat.c:874
 msgid "no saved report, run linsat first"
 msgstr ""
 
-#: linsat.c:755
+#: linsat.c:885
 msgid ""
 "Usage: linsat [cpu | mem | gpu | disk [DIR] | show]\n"
 "Rate this machine from 1.0 to 9.9. Without argument, run every test.\n"

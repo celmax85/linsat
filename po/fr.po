@@ -3,7 +3,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: linsat\n"
-"POT-Creation-Date: 2026-12-26 21:30+0100\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 21:54+0100\n"
 "PO-Revision-Date: 2026-12-26 21:30+0100\n"
 "Last-Translator: Celmax\n"
 "Language-Team: French\n"
@@ -12,91 +13,99 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: linsat.c:272
+#: linsat.c:378
 msgid "SHA-256 hashing"
 msgstr "Hachage SHA-256"
 
-#: linsat.c:272 linsat.c:273
+#: linsat.c:378 linsat.c:379
 msgid "MB/s"
 msgstr "Mo/s"
 
-#: linsat.c:273
+#: linsat.c:379
 msgid "LZ compression"
 msgstr "Compression LZ"
 
-#: linsat.c:274
+#: linsat.c:380
 msgid "Floating point"
 msgstr "Calcul flottant"
 
-#: linsat.c:274
+#: linsat.c:380
 msgid "Miter/s"
 msgstr "Miter/s"
 
-#: linsat.c:333
+#: linsat.c:439
 msgid "CPU"
 msgstr "Processeur"
 
-#: linsat.c:341
+#: linsat.c:448
 msgid "not enough memory"
 msgstr "mémoire insuffisante"
 
-#: linsat.c:348
+#: linsat.c:457
 #, c-format
 msgid "    1 thread: %.0f pts, %d threads: %.0f pts\n"
 msgstr "    1 thread : %.0f pts, %d threads : %.0f pts\n"
 
-#: linsat.c:420
+#: linsat.c:529
 msgid "Memory"
 msgstr "Mémoire"
 
-#: linsat.c:431
+#: linsat.c:540
 msgid "not enough free memory"
 msgstr "mémoire libre insuffisante"
 
-#: linsat.c:465
+#: linsat.c:574
+#, c-format
+msgid "    %.1f GiB usable\n"
+msgstr "    %.1f Gio utilisables\n"
+
+#: linsat.c:577
 #, c-format
 msgid "    Bandwidth: %.1f GB/s, latency: %.0f ns\n"
 msgstr "    Débit : %.1f Go/s, latence : %.0f ns\n"
 
-#: linsat.c:472
+#: linsat.c:584
 msgid "Disk"
 msgstr "Disque"
 
-#: linsat.c:501
+#: linsat.c:615
 msgid "not enough free space"
 msgstr "espace libre insuffisant"
 
-#: linsat.c:554
+#: linsat.c:671
 #, c-format
 msgid "    Read: %.0f MB/s, write: %.0f MB/s, random 16K read: %.1f MB/s\n"
-msgstr "    Lecture : %.0f Mo/s, écriture : %.0f Mo/s, lecture aléatoire 16K : %.1f Mo/s\n"
+msgstr ""
+"    Lecture : %.0f Mo/s, écriture : %.0f Mo/s, lecture aléatoire 16K : %.1f "
+"Mo/s\n"
 
-#: linsat.c:558
+#: linsat.c:675
 msgid "no direct I/O here: approximate, the cache may inflate it"
 msgstr "pas d'accès direct ici : approximatif, le cache peut gonfler la note"
 
-#: linsat.c:634
+#: linsat.c:758
 msgid "Graphics"
 msgstr "Graphiques"
 
-#: linsat.c:644
+#: linsat.c:768
 msgid "no graphical session"
 msgstr "pas de session graphique"
 
-#: linsat.c:651
-msgid "install glmark2 to run this test"
-msgstr "installe glmark2 pour faire ce test"
+#: linsat.c:775
+msgid "glmark2 is missing or failed"
+msgstr "glmark2 est absent ou a échoué"
 
-#: linsat.c:710
+#: linsat.c:794
 #, c-format
-msgid ""
-"linsat %s (scale %d) - %s\n"
-"\n"
-msgstr ""
-"linsat %s (barème %d) - %s\n"
-"\n"
+msgid "    %s: %.0f FPS in 4K\n"
+msgstr "    %s : %.0f images/s en 4K\n"
 
-#: linsat.c:723
+#: linsat.c:835
+#, c-format
+msgid "linsat %s (scale %d) - %s\n"
+msgstr "linsat %s (barème %d) - %s\n"
+
+#: linsat.c:853
 #, c-format
 msgid ""
 "\n"
@@ -105,15 +114,15 @@ msgstr ""
 "\n"
 "NOTE DE BASE %.1f  (la plus basse de %d tests sur 4)\n"
 
-#: linsat.c:732
+#: linsat.c:862
 msgid "could not save the report"
 msgstr "rapport non enregistré"
 
-#: linsat.c:744
+#: linsat.c:874
 msgid "no saved report, run linsat first"
 msgstr "aucun rapport, lance d'abord linsat"
 
-#: linsat.c:755
+#: linsat.c:885
 msgid ""
 "Usage: linsat [cpu | mem | gpu | disk [DIR] | show]\n"
 "Rate this machine from 1.0 to 9.9. Without argument, run every test.\n"
